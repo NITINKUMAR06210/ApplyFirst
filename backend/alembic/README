@@ -1,0 +1,3 @@
+Alembic migrations for ApplyFirst. Run from `backend/`:
+
+uv run alembic upgrade head
