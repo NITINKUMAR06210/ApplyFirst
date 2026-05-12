@@ -17,8 +17,8 @@ security = HTTPBearer(auto_error=False)
 
 
 async def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
-    request: Request | None = None,
     session: AsyncSession = Depends(get_session),
 ) -> User:
     token = None
@@ -26,13 +26,13 @@ async def get_current_user(
     if credentials is not None:
         token = credentials.credentials
     else:
-        token = request.cookies.get(settings.auth_cookie_name) if request else None
+        token = request.cookies.get(settings.auth_cookie_name)
         using_cookie_auth = bool(token)
 
     if not token:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
 
-    if using_cookie_auth and request and request.method.upper() not in {"GET", "HEAD", "OPTIONS"}:
+    if using_cookie_auth and request.method.upper() not in {"GET", "HEAD", "OPTIONS"}:
         csrf_cookie = request.cookies.get(settings.csrf_cookie_name)
         csrf_header = request.headers.get(settings.csrf_header_name)
         if not csrf_cookie or not csrf_header or csrf_cookie != csrf_header:
